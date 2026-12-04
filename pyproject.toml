@@ -2,22 +2,108 @@
 name = "anyspan"
 version = "0.0.1"
 description = "Spans, sinks, and telemetry adapters for async and blocking Python"
-readme = "README.md"
+keywords = ["telemetry", "tracing", "spans", "observability"]
 license = "Apache-2.0"
 license-files = ["LICENSE"]
+readme = "README.md"
 requires-python = ">=3.11"
-keywords = ["telemetry", "tracing", "spans", "observability"]
-classifiers = [
-    "Development Status :: 1 - Planning",
-    "Intended Audience :: Developers",
-    "Programming Language :: Python :: 3",
-    "Topic :: System :: Monitoring",
-    "Typing :: Typed",
-]
+dependencies = ["pydantic>=2.7.0,<3", "typing-extensions>=4.6.0,<5"]
+
+[project.urls]
+Repository = "https://github.com/anbuzin/anyspan"
+
+[project.optional-dependencies]
+otel = ["opentelemetry-exporter-otlp-proto-http>=1.30", "opentelemetry-sdk>=1.30"]
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
-[tool.hatch.build.targets.wheel]
-packages = ["src/anyspan"]
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "trio",
+    "mypy~=2.1.0",
+    "ruff~=0.8.0",
+    "opentelemetry-sdk>=1.43.0",
+    "opentelemetry-exporter-otlp-proto-http>=1.43.0",
+    "anyio>=4.11,<5",
+]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["src", "tests"]
+exclude = ["tests/fixtures/mixes.py"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 80
+indent-width = 4
+target-version = "py311"
+src = ["src"]
+extend-exclude = ["tests/fixtures/mixes.py"]
+exclude = [
+    ".git",
+    "build",
+    "dist",
+    ".eggs",
+]
+
+[tool.ruff.lint]
+exclude = ["examples"]
+preview = true
+extend-select = [
+    "B",    # flake8-bugbear
+    "C4",   # flake8-comprehensions
+    "D",    # pydocstyle
+    "E",    # error
+    "ERA",  # flake8-eradicate
+    "F",    # pyflakes
+    "FBT",  # flake8-boolean-trap
+    "G",    # flake8-logging-format
+    "I",    # isort
+    "N",    # pep8-naming
+    "PGH",  # pygrep-hooks
+    "PIE",  # flake8-pie
+    "PLE",  # pylint-error
+    "PLW",  # pylint-warning
+    "PLC0415",  # pylint-convention: import not at top of file
+    "PLC2701",  # pylint-convention: private import
+    "RUF",  # ruff specific
+    "T20",  # flake8-print
+    "TC",   # flake8-type-checking
+    "UP",   # pyupgrade
+    "W",    # warning
+]
+
+extend-ignore = [
+    "D100",    # public API docs are not yet enforced everywhere
+    "D101",    # public API docs are not yet enforced everywhere
+    "D102",    # public API docs are not yet enforced everywhere
+    "D103",    # public API docs are not yet enforced everywhere
+    "D104",    # public API docs are not yet enforced everywhere
+    "D105",    # public API docs are not yet enforced everywhere
+    "D107",    # public API docs are not yet enforced everywhere
+    "D417",    # public API docs are not yet enforced everywhere
+    "D203",    # incorrect-blank-line-before-class
+    "D213",    # multi-line-summary-second-line
+    "F541",    # f-string-missing-placeholders
+    "PLW1514", # unspecified-encoding (UTF-8 is Python 3 default)
+    "PLW2901", # redefined-loop-name (intentional pattern for line processing)
+    "RUF029",  # async generators/protocol hooks may not need an await
+    "TC003",   # annoying and wrong if TYPE_CHECKING for stdlib imports
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = [
+    "D",       # docstrings not required in tests
+    "FBT",     # tests intentionally cover boolean-typed tool parameters
+    "PLC0415", # local imports keep test-only dependencies scoped
+    "PLC2701", # allow private imports in tests
+    "RUF029",  # async stubs/generators exercise async code paths
+    "TC",      # test annotations often double as runtime documentation
+]
