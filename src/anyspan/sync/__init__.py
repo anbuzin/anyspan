@@ -208,7 +208,7 @@ def create_span(
     """
     if parent is not None and not isinstance(parent, Span):
         raise TypeError(
-            "anyspan.sync.create_span parent must be " "an anyspan.sync.Span"
+            "anyspan.sync.create_span parent must be an anyspan.sync.Span"
         )
     if isinstance(name_or_data, str):
         name = name_or_data
@@ -462,8 +462,9 @@ def span(
     trace here.  The default parents under the current span.
 
     ``set_as_current=False`` keeps the span from becoming current:
-    work done while it is open parents to *its* parent instead. Used by
-    ai.stream because of the context manager api.
+    work done while it is open parents to *its* parent instead. Use it for
+    a span that stays open while other work runs beside it, for example a
+    streaming response, so that work does not become its child.
     """
     # type checkers can't apply contextmanager
     # to an overloaded function directly.
@@ -612,7 +613,7 @@ class _AdapterFn(AdapterMixin):
 
 @contextlib.contextmanager
 def use_random(source: RandomSource) -> Iterator[None]:
-    """Draw message/part ids from ``source`` within this context.
+    """Draw span and trace IDs from ``source`` within this context.
 
     ``source`` is a ``Random`` or a zero-arg factory returning one. A
     factory is resolved on entry, so a generator only valid inside a

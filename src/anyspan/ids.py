@@ -28,9 +28,9 @@ _id_random: contextvars.ContextVar[random.Random | None] = (
 
 
 def generate_id(prefix: str | None = None) -> str:
-    """Generate a short id for messages and parts.
+    """Generate a short ID for a span or trace.
 
-    Every message/part id flows through here, drawn from a ``Random``: a
+    Every span and trace ID flows through here, drawn from a ``Random``: a
     lazily-created module-global one by default, or whatever was installed
     for the current context with :func:`use_random` -- e.g. a
     deterministic, replay-safe generator inside a durable workflow.
@@ -46,7 +46,7 @@ def _resolve_random(source: RandomSource) -> random.Random:
 
 @contextlib.asynccontextmanager
 async def use_random(source: RandomSource) -> AsyncIterator[None]:
-    """Draw message/part ids from ``source`` within this context.
+    """Draw span and trace IDs from ``source`` within this context.
 
     ``source`` is a ``Random`` or a zero-arg factory returning one. A
     factory is resolved on entry, so a generator only valid inside a
@@ -54,12 +54,12 @@ async def use_random(source: RandomSource) -> AsyncIterator[None]:
     there. The override is scoped to the calling task and tasks spawned
     from it, and restored on exit::
 
-        async with ai.messages.use_random(rng):
+        async with anyspan.use_random(rng):
             ...  # ids built here are drawn from rng
 
     This can also be used as a decorator on async functions::
 
-        @ai.messages.use_random(workflow.random)
+        @anyspan.use_random(workflow.random)
         async def run(...):
             ...
     """

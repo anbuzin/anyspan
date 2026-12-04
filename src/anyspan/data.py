@@ -173,9 +173,9 @@ class SpanRecord(pydantic.BaseModel, Generic[DataT_co]):
     A span created while telemetry was off (see :func:`is_enabled`) has an
     empty ``id`` and is a noop: :meth:`push` delivers nothing.
 
-    ``set_as_current=False`` marks a span that does not set itself
-    as a current. This is used by ai.stream's span that stays open for
-    the duration of a loop turn because of the context manager api.
+    ``set_as_current=False`` keeps a span from becoming current.
+    Use it for a span that stays open while other work runs beside it,
+    for example a streaming response, so that work does not become its child.
     Adapters must not make those spans "current" either to avoid
     nesting discrepancies.
 

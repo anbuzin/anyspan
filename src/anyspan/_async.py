@@ -512,8 +512,9 @@ def span(
     trace here.  The default parents under the current span.
 
     ``set_as_current=False`` keeps the span from becoming current:
-    work done while it is open parents to *its* parent instead. Used by
-    ai.stream because of the context manager api.
+    work done while it is open parents to *its* parent instead. Use it for
+    a span that stays open while other work runs beside it, for example a
+    streaming response, so that work does not become its child.
     """
     # type checkers can't apply asynccontextmanager
     # to an overloaded function directly.
