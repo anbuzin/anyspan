@@ -54,7 +54,7 @@ exclude = [
 ]
 
 [tool.ruff.lint]
-exclude = ["examples"]
+exclude = ["examples/**"]
 preview = true
 extend-select = [
     "B",    # flake8-bugbear
