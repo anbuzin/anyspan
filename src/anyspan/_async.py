@@ -124,18 +124,38 @@ class Span(data.SpanRecord[data.DataT_co]):
 class Sink(Protocol):
     """A sink in the anyspan world."""
 
-    async def on_push(self, span: Span, /) -> None: ...
+    async def on_push(self, span: Span, /) -> None:
+        """Receive a deep copy of a span at each :meth:`Span.push`.
+
+        :meth:`Span.push` logs an exception that this method raises and
+        does not raise it again.
+        """
+        ...
 
 
 @runtime_checkable
 class AdapterProtocol(Protocol):
     """The async callbacks implemented by a telemetry adapter."""
 
-    async def on_span_start(self, span: Span, /) -> None: ...
+    async def on_span_start(self, span: Span, /) -> None:
+        """Handle the first push of ``span`` that has ``started_at`` set.
 
-    async def on_span_event(self, span: Span, event: SpanEvent, /) -> None: ...
+        The default sink logs an exception that a callback raises, and
+        the other adapters still get the span.
+        """
+        ...
 
-    async def on_span_end(self, span: Span, /) -> None: ...
+    async def on_span_event(self, span: Span, event: SpanEvent, /) -> None:
+        """Handle one new event of ``span``, in the order of ``events``."""
+        ...
+
+    async def on_span_end(self, span: Span, /) -> None:
+        """Handle the first push of ``span`` that has ``ended_at`` set.
+
+        The default sink then forgets the span. A later push of the same
+        finished span delivers it again, from :meth:`on_span_start`.
+        """
+        ...
 
 
 class AdapterCallable(Protocol):
@@ -146,7 +166,9 @@ class AdapterCallable(Protocol):
     :func:`register` accepts this shape as well.
     """
 
-    def __call__(self, span: Span, /) -> AsyncGenerator[None, Any] | None: ...
+    def __call__(self, span: Span, /) -> AsyncGenerator[None, Any] | None:
+        """Return the async generator for one span, or ``None`` to skip it."""
+        ...
 
 
 class DictSink:
@@ -169,6 +191,7 @@ class DictSink:
         self.spans: dict[str, Span] = {}
 
     async def on_push(self, span: Span, /) -> None:
+        """Keep ``span`` as the latest snapshot for its id."""
         self.spans[span.id] = span
 
     @property
@@ -338,6 +361,14 @@ async def use_span(span_: Span | None) -> AsyncIterator[None]:
             ...  # spans opened here parent under turn_span
 
     ``None`` is a no-op.
+
+    ``use_span`` does not turn recording on. With no adapter registered
+    and no sink routed in this world, a span opened inside gets an empty
+    ``id`` and ``trace_id`` and reports nothing::
+
+        async with anyspan.use_span(turn_span):
+            async with anyspan.span("child") as child:
+                assert child.id == ""  # recording is off
     """
     if span_ is None:
         yield
@@ -606,6 +637,10 @@ class AdapterMixin(AdapterProtocol):
         return None
 
     async def on_span_start(self, span: Span, /) -> None:
+        """Call ``self(span)`` and run the generator to its first ``yield``.
+
+        A generator that returns before its first ``yield`` skips the span.
+        """
         gen = self(span)
         if gen is None:
             return
@@ -618,6 +653,11 @@ class AdapterMixin(AdapterProtocol):
         self.__live[span.id] = gen
 
     async def on_span_event(self, span: Span, event: SpanEvent, /) -> None:
+        """Send ``event`` to the generator of ``span``.
+
+        A generator that returns here skips the rest of the span,
+        including its end.
+        """
         live = self.__live
         gen = live.get(span.id) if live is not None else None
         if live is None or gen is None:
@@ -635,6 +675,10 @@ class AdapterMixin(AdapterProtocol):
             raise
 
     async def on_span_end(self, span: Span, /) -> None:
+        """Send ``None`` to the generator of ``span`` to run its end code.
+
+        Raises :class:`RuntimeError` if the generator yields again.
+        """
         gen = self.__live.pop(span.id, None) if self.__live else None
         if gen is None:  # opted out, or start raised (and was logged)
             return

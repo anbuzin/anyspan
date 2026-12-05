@@ -68,7 +68,13 @@ class SpanData(Protocol):
     """
 
     @property
-    def kind(self) -> str: ...
+    def kind(self) -> str:
+        """The span name, and the key of the model that restores ``data``.
+
+        :func:`span` and :func:`create_span` use it as ``Span.name``.
+        :func:`register_span_data` maps it to a model.
+        """
+        ...
 
 
 class CustomSpanData(pydantic.BaseModel):
@@ -120,6 +126,7 @@ class SpanError(pydantic.BaseModel):
 
     @classmethod
     def from_exception(cls, exc: BaseException) -> SpanError:
+        """Record the type name and the message of ``exc``."""
         return cls(type=type(exc).__name__, message=str(exc))
 
 
