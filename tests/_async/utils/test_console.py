@@ -123,3 +123,23 @@ async def test_subclass_can_override_label() -> None:
     await adapter.on_span_end(span)
     assert "▸ label:custom\n" in out.getvalue()
     assert "label:custom  0.00s\n" in out.getvalue()
+
+
+async def test_console_prints_stored_child_in_tree() -> None:
+    sink = telemetry.DictSink()
+    async with telemetry.use_sink(sink), telemetry.span("root"):
+        async with telemetry.span("child"):
+            pass
+
+    out = io.StringIO()
+    adapter = console.ConsoleAdapter(out=out)
+    telemetry.register(adapter)
+    try:
+        await telemetry.push_all(sink.finished_spans)
+    finally:
+        telemetry.unregister(adapter)
+
+    assert "└─ child" in out.getvalue()
+    assert [span.name for span in sink.finished_spans] == ["child", "root"]
+    sink.spans.clear()
+    assert sink.finished_spans == []

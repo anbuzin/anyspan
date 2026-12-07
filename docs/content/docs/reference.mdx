@@ -51,7 +51,7 @@ The protocol of a sink. A sink has one method, `on_push(span)`. It is `async def
 - `anyspan.DictSink()`
 - `anyspan.sync.DictSink()`
 
-A sink in memory. `spans` maps each span ID to the latest copy of that span, in the order of the first push. `finished_spans` lists the spans that have `ended_at` set, in the same order. For spans from `span`, a parent comes before its children.
+A sink in memory. `spans` maps each span ID to the latest copy of that span, in the order of the first push. `finished_spans` lists the spans that have `ended_at` set, in the order of their first push with `ended_at` set. For nested spans from `span`, children come before their parent.
 
 ### `push_all`
 
