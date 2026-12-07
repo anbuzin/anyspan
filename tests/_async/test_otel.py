@@ -27,7 +27,7 @@ def otel_env() -> Iterator[tuple[InMemorySpanExporter, TracerProvider]]:
     exporter = InMemorySpanExporter()
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
-    adapter = otel.OtelAdapter(tracer_provider=provider, capture_content=True)
+    adapter = otel.OtelAdapter(tracer_provider=provider)
     telemetry.register(adapter)
     yield exporter, provider
     telemetry.unregister(adapter)
@@ -298,3 +298,33 @@ async def test_subclass_can_override_span_kind_and_tracer_name() -> None:
     assert exported.kind is SpanKind.CLIENT
     assert exported.instrumentation_scope is not None
     assert exported.instrumentation_scope.name == "test-custom-telemetry"
+
+
+async def test_capture_content_changes_export_or_is_rejected(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(
+        "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT", "false"
+    )
+    exporter = InMemorySpanExporter()
+    provider = TracerProvider()
+    provider.add_span_processor(SimpleSpanProcessor(exporter))
+    attributes = []
+    for flag in (False, True):
+        options: dict[str, Any] = {"capture_content": flag}
+        try:
+            adapter = otel.OtelAdapter(tracer_provider=provider, **options)
+        except TypeError as error:
+            assert "capture_content" in str(error)
+            return
+        telemetry.register(adapter)
+        try:
+            async with telemetry.span("signup") as span:
+                span.set_attrs(email="ada@example.com")
+        finally:
+            telemetry.unregister(adapter)
+        attributes.append(
+            dict(exporter.get_finished_spans()[-1].attributes or {})
+        )
+
+    assert attributes[0] != attributes[1]

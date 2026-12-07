@@ -6,7 +6,6 @@ import contextlib
 import contextvars
 import hashlib
 import logging
-import os
 from collections.abc import Generator
 from typing import Any, Generic, Protocol, TypeVar, runtime_checkable
 
@@ -27,18 +26,7 @@ except ModuleNotFoundError as exc:  # pragma: no cover
 logger = logging.getLogger(__name__)
 
 
-# standard flag for capturing message content
-CAPTURE_CONTENT_ENV = "OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT"
-
-
-def _should_capture_content() -> bool:
-    value = os.environ.get(CAPTURE_CONTENT_ENV, "")
-    return value.strip().lower() in ("true", "span_only", "span_and_event")
-
-
-def _attributes(
-    sp: telemetry.SpanRecord, *, capture_content: bool
-) -> dict[str, Any]:
+def _attributes(sp: telemetry.SpanRecord) -> dict[str, Any]:
     # process trace_attrs
     attrs: dict[str, Any] = {
         # otel only allows scalar attribute values or lists of them
@@ -132,17 +120,10 @@ class OtelMapping(Generic[SpanT]):
         self,
         *,
         tracer_provider: opentelemetry.trace.TracerProvider | None = None,
-        capture_content: bool | None = None,
     ) -> None:
         provider = tracer_provider or opentelemetry.trace.get_tracer_provider()
         self._provider = provider
         self._live: dict[str, opentelemetry.trace.Span] = {}
-
-        self._is_capturing_content = (
-            _should_capture_content()
-            if capture_content is None
-            else capture_content
-        )
 
         self._is_smuggling_ids = False
         # printed a warning once when failing to smuggle ids
@@ -170,7 +151,7 @@ class OtelMapping(Generic[SpanT]):
                 def span_attrs(self, span):
                     return super().span_attrs(span) | {"k": "v"}
         """
-        return _attributes(span, capture_content=self._is_capturing_content)
+        return _attributes(span)
 
     def flush(self) -> None:
         """Flush the provider's exporters."""

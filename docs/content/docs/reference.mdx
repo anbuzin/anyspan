@@ -201,10 +201,10 @@ Prints a line when a span starts and a line for each event. When a root span end
 
 ### `OtelAdapter`
 
-- `anyspan.otel.OtelAdapter(*, tracer_provider=None, capture_content=None)`
-- `anyspan.sync.otel.OtelAdapter(*, tracer_provider=None, capture_content=None)`
+- `anyspan.otel.OtelAdapter(*, tracer_provider=None)`
+- `anyspan.sync.otel.OtelAdapter(*, tracer_provider=None)`
 
-Exports spans to an OTel tracer provider. The default provider is the global one. `capture_content` changes no export at this version. Override `span_name(span)`, `span_attrs(span)`, or `span_kind(span)` to change the export. `flush()` exports the buffered spans, and `shutdown()` flushes and stops the provider. Needs the `otel` extra. See [Export to OpenTelemetry](opentelemetry.mdx).
+Exports spans to an OTel tracer provider. The default provider is the global one. Override `span_name(span)`, `span_attrs(span)`, or `span_kind(span)` to change the export. `flush()` exports the buffered spans, and `shutdown()` flushes and stops the provider. Needs the `otel` extra. See [Export to OpenTelemetry](opentelemetry.mdx).
 
 - The adapter derives span IDs from anyspan span IDs with SHA-256. Without a current OTel parent, it also derives the trace ID from the anyspan trace ID. A current OTel parent supplies its trace ID instead. Cross-process linking requires the same trace ID in both processes.
 - For this, the adapter replaces the `id_generator` of an SDK `TracerProvider` with its own. Other OTel spans of that provider still get random IDs.
