@@ -10,7 +10,7 @@ To send spans to an OpenTelemetry (OTel) backend, register `OtelAdapter` with an
 The adapter needs the OTel SDK and the OTLP exporter over HTTP. The `otel` extra installs both:
 
 ```sh
-pip install "anyspan[otel] @ git+https://github.com/anbuzin/anyspan"
+pip install "anyspan[otel]"
 ```
 
 Without the extra, `import anyspan.otel` raises an `ImportError` that gives the install command.
