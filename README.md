@@ -1,69 +1,106 @@
 # anyspan
 
-Spans, events, sinks, and adapters for Python 3.11+.
+anyspan records spans of work in Python 3.11+ and sends them to adapters that you register. A span is a Pydantic model, so you can store it as JSON and push it again later from another process. The library has two APIs with the same names: `anyspan` for async code and `anyspan.sync` for blocking code.
+
+## Install
+
+The `anyspan` 0.0.1 package on PyPI holds the name only. It does not contain this API. Install from GitHub instead. This command needs access to the repository:
 
 ```sh
-pip install anyspan
+pip install "anyspan @ git+https://github.com/anbuzin/anyspan"
 ```
 
-## Pick one world
+For the OpenTelemetry adapter, install the `otel` extra:
 
-`anyspan` is async. `anyspan.sync` is blocking, with the same names.
-Pick one world; mixing is a type error or a `TypeError`.
-Each world has its own spans, registry, sinks, and current span.
-Only records, IDs, the clock, and parent metadata are shared.
+```sh
+pip install "anyspan[otel] @ git+https://github.com/anbuzin/anyspan"
+```
+
+## Record your first spans
+
+This script registers the console adapter and records a `search` span inside an `answer` span:
 
 ```python
-import anyspan as telemetry
+import asyncio
+
+import anyspan
 from anyspan.utils.console import ConsoleAdapter
 
-telemetry.register(ConsoleAdapter())
-async with telemetry.span("search") as span:
-    span.set_attrs(query="hello")
-    span.add_event("results_ready", count=3)
-    await span.push()
+
+async def search(query: str) -> list[str]:
+    async with anyspan.span("search") as span:
+        span.set_attrs(query=query)
+        results = ["Paris", "Lyon"]
+        span.add_event("results_ready", count=len(results))
+        return results
+
+
+async def main() -> None:
+    anyspan.register(ConsoleAdapter())
+    async with anyspan.span("answer"):
+        await search("cities in France")
+
+
+asyncio.run(main())
 ```
 
-```python
-from anyspan import sync as telemetry
-from anyspan.sync.utils.console import ConsoleAdapter
+The console adapter prints one line when each span starts, one line for each event, and the tree when the root span ends:
 
-telemetry.register(ConsoleAdapter())
-with telemetry.span("search") as span:
-    span.set_attrs(query="hello")
-    span.add_event("results_ready", count=3)
-    span.push()
+```text
+▸ answer
+▸   search
+·     results_ready +0ms (count=2)
+trace trace_5ae1d8e59e3d
+answer  0.00s
+└─ search (query='cities in France')  0.00s
 ```
 
-A span opened inside the other world's span inherits only its parent metadata;
-`current_span()` still returns only the current span of its own world.
-
-## Move stored spans as data
+The blocking API has the same names. Use `with` in place of `async with`, and import the adapter from `anyspan.sync`. In the async API, `span.push()` needs `await`. Without it, the push delivers nothing. This is the blocking form of the script:
 
 ```python
 from anyspan import sync
+from anyspan.sync.utils.console import ConsoleAdapter
 
-stored = async_span.model_dump()
-restored = sync.Span.model_validate(stored)
-restored.push()
-sync.push_all([stored])
+
+def search(query: str) -> list[str]:
+    with sync.span("search") as span:
+        span.set_attrs(query=query)
+        results = ["Paris", "Lyon"]
+        span.add_event("results_ready", count=len(results))
+        return results
+
+
+sync.register(ConsoleAdapter())
+with sync.span("answer"):
+    search("cities in France")
 ```
 
-## Write an adapter
+Recording is off until you register an adapter or route a sink. A span made while recording is off has an empty `id` and reports nothing. For the rules, see [When spans record](docs/when-spans-record.md).
 
-Use an async generator in the async world and a generator in the blocking world.
-Register the decorated function or an instance of a decorated generator class.
+## Documentation
 
-```python
-@telemetry.adapter
-async def vendor(span):  # use `def vendor(span)` in the blocking world
-    while (event := (yield)) is not None:
-        print(event.name)
-    print(span.name, span.ended_at)
+- [Two APIs: async and blocking](docs/two-apis.md) explains what the two APIs share and what each one keeps apart.
+- [When spans record](docs/when-spans-record.md) explains the off path, sinks, and threads.
+- [Write an adapter](docs/write-an-adapter.md) shows how to send spans to your own backend.
+- [Export to OpenTelemetry](docs/opentelemetry.md) shows how to send spans to an OTLP endpoint.
+- [API reference](docs/reference.md) lists each public name of both APIs.
 
-telemetry.register(vendor)
+The [examples](examples/README.md) are 13 scripts that run as written. They show typed span data, a JSONL exporter, server-sent events, FastAPI, Temporal, a queue handoff, thread pools, and tests.
+
+## Contributing
+
+Before you open a pull request, run these checks from the repository root:
+
+```sh
+uv sync --frozen
+uv run --frozen ruff format --check src tests examples
+uv run --frozen ruff check src tests examples
+uv run --frozen mypy
+uv run --frozen pytest -q
 ```
 
-For OpenTelemetry, install `pip install 'anyspan[otel]'` and register
-`anyspan.otel.OtelAdapter()` or `anyspan.sync.otel.OtelAdapter()`
-from the matching world. Console and OTel adapters retain their subclass hooks.
+`src/anyspan/_async.py` and `src/anyspan/sync/__init__.py` are two copies of the same API, kept in step by hand. Make each change to one API in both files.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
