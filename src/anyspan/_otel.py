@@ -7,7 +7,7 @@ import contextvars
 import hashlib
 import logging
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from typing import Any, Generic, Protocol, TypeVar, runtime_checkable
 
 from . import data as telemetry
@@ -225,7 +225,9 @@ class OtelMapping(Generic[SpanT]):
         )
 
     @contextlib.contextmanager
-    def _span_context(self, span: SpanT) -> Iterator[opentelemetry.trace.Span]:
+    def _span_context(
+        self, span: SpanT
+    ) -> Generator[opentelemetry.trace.Span, None, None]:
         parent_context = self._parent_context(span)
 
         # convert framework's span ids into otel's and prepare for smuggling

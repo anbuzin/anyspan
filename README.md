@@ -96,6 +96,7 @@ uv sync --frozen
 uv run --frozen ruff format --check src tests examples
 uv run --frozen ruff check src tests examples
 uv run --frozen mypy
+uv run --frozen ty check
 uv run --frozen pytest -q
 ```
 

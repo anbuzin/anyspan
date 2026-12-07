@@ -74,7 +74,6 @@ import inspect
 import logging
 from collections.abc import (
     AsyncGenerator,
-    AsyncIterator,
     Awaitable,
     Callable,
     Iterable,
@@ -325,7 +324,7 @@ logger = logging.getLogger(__name__)
 
 
 @contextlib.asynccontextmanager
-async def use_time(now_ns: Callable[[], int]) -> AsyncIterator[None]:
+async def use_time(now_ns: Callable[[], int]) -> AsyncGenerator[None, None]:
     """Read span timestamps from ``now_ns`` within this context.
 
     Framework's observability creates timestamps. This API can be
@@ -349,7 +348,7 @@ async def use_time(now_ns: Callable[[], int]) -> AsyncIterator[None]:
 
 
 @contextlib.asynccontextmanager
-async def use_span(span_: Span | None) -> AsyncIterator[None]:
+async def use_span(span_: Span | None) -> AsyncGenerator[None, None]:
     """Make ``span_`` the current span within this context.
 
     Unlike :func:`span` this is pure context plumbing with no timestamps
@@ -391,7 +390,7 @@ async def use_span(span_: Span | None) -> AsyncIterator[None]:
 
 
 @contextlib.asynccontextmanager
-async def use_sink(sink: Sink | None) -> AsyncIterator[None]:
+async def use_sink(sink: Sink | None) -> AsyncGenerator[None, None]:
     """Route span pushes to ``sink`` within this context.
 
     The default (outside any ``use_sink``) is the adapter registry.
@@ -565,7 +564,7 @@ async def _span_impl(
     parent: Span | None,
     replay: bool,
     set_as_current: bool,
-) -> AsyncIterator[Span[Any]]:
+) -> AsyncGenerator[Span[Any], None]:
     sp: Span[Any] = create_span(
         name_or_data,
         parent=parent,

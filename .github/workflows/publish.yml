@@ -26,6 +26,7 @@ jobs:
       - run: uv run --frozen ruff format --check src tests examples
       - run: uv run --frozen ruff check src tests examples
       - run: uv run --frozen mypy
+      - run: uv run --frozen ty check
       - run: uv run --frozen pytest -q
       - run: uv build --no-sources
       - run: uvx --from twine==7.0.0 twine check dist/*

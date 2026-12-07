@@ -110,7 +110,8 @@ async def test_mixing_raises_world_named_type_errors() -> None:
         aio.adapter(wrong_generator)
     wrong_generator = asynchronous
     with pytest.raises(TypeError, match=r"anyspan.sync.adapter"):
-        sync.adapter(wrong_generator)
+        # Exercise rejection of an async generator in the blocking API.
+        sync.adapter(wrong_generator)  # ty: ignore[no-matching-overload]
 
     class Blocking:
         __call__ = blocking
@@ -123,7 +124,8 @@ async def test_mixing_raises_world_named_type_errors() -> None:
         aio.adapter(wrong_class)
     wrong_class = Asynchronous
     with pytest.raises(TypeError, match=r"anyspan.sync.adapter"):
-        sync.adapter(wrong_class)
+        # Exercise rejection of an async adapter class in the blocking API.
+        sync.adapter(wrong_class)  # ty: ignore[no-matching-overload]
 
     wrong_sink: Any = sync.DictSink()
     with pytest.raises(TypeError, match=r"anyspan.use_sink"):
@@ -131,7 +133,8 @@ async def test_mixing_raises_world_named_type_errors() -> None:
             pass
     wrong_sink = aio.DictSink()
     with pytest.raises(TypeError, match=r"anyspan.sync.use_sink"):
-        with sync.use_sink(wrong_sink):
+        # Exercise rejection of an async sink in the blocking API.
+        with sync.use_sink(wrong_sink):  # ty: ignore[invalid-argument-type]
             pass
 
     # Validate parents even when that world's telemetry is disabled.

@@ -6,7 +6,7 @@ import contextlib
 import dataclasses
 import random
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable
 from typing import TYPE_CHECKING, Any, ClassVar, Literal
 
 import pydantic
@@ -41,7 +41,7 @@ def _add_event(
 @contextlib.contextmanager
 def _registered(
     adapter: telemetry.AdapterProtocol | telemetry.AdapterCallable,
-) -> Iterator[None]:
+) -> Generator[None, None, None]:
     telemetry.register(adapter)
     try:
         yield
@@ -724,7 +724,7 @@ def test_hook_override_composes_with_super() -> None:
             # Overriding a hook replaces the driver for that phase;
             # super() plugs it back in (the mixin sits after this
             # class in the MRO; static checkers can't see it).
-            super().on_span_end(  # type: ignore[misc]  # ty: ignore[unresolved-attribute]
+            super().on_span_end(  # type: ignore[misc]  # ty: ignore[missing-attribute]
                 span
             )
 
@@ -1360,5 +1360,5 @@ class _TaskGroup:
 
 
 @contextlib.contextmanager
-def _task_group() -> Iterator[_TaskGroup]:
+def _task_group() -> Generator[_TaskGroup, None, None]:
     yield _TaskGroup()

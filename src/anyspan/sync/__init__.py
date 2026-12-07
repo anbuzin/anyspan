@@ -10,7 +10,6 @@ from collections.abc import (
     Callable,
     Generator,
     Iterable,
-    Iterator,
     Mapping,
 )
 from typing import Any, Protocol, cast, overload, runtime_checkable
@@ -272,7 +271,7 @@ logger = logging.getLogger(__name__)
 
 
 @contextlib.contextmanager
-def use_time(now_ns: Callable[[], int]) -> Iterator[None]:
+def use_time(now_ns: Callable[[], int]) -> Generator[None, None, None]:
     """Read span timestamps from ``now_ns`` within this context.
 
     Framework's observability creates timestamps. This API can be
@@ -296,7 +295,7 @@ def use_time(now_ns: Callable[[], int]) -> Iterator[None]:
 
 
 @contextlib.contextmanager
-def use_span(span_: Span | None) -> Iterator[None]:
+def use_span(span_: Span | None) -> Generator[None, None, None]:
     """Make ``span_`` the current span within this context.
 
     Unlike :func:`span` this is pure context plumbing with no timestamps
@@ -338,7 +337,7 @@ def use_span(span_: Span | None) -> Iterator[None]:
 
 
 @contextlib.contextmanager
-def use_sink(sink: Sink | None) -> Iterator[None]:
+def use_sink(sink: Sink | None) -> Generator[None, None, None]:
     """Route span pushes to ``sink`` within this context.
 
     The default (outside any ``use_sink``) is the adapter registry.
@@ -515,7 +514,7 @@ def _span_impl(
     parent: Span | None,
     replay: bool,
     set_as_current: bool,
-) -> Iterator[Span[Any]]:
+) -> Generator[Span[Any], None, None]:
     sp: Span[Any] = create_span(
         name_or_data,
         parent=parent,
@@ -656,7 +655,7 @@ class _AdapterFn(AdapterMixin):
 
 
 @contextlib.contextmanager
-def use_random(source: RandomSource) -> Iterator[None]:
+def use_random(source: RandomSource) -> Generator[None, None, None]:
     """Draw span and trace IDs from ``source`` within this context.
 
     ``source`` is a ``Random`` or a zero-arg factory returning one. A
