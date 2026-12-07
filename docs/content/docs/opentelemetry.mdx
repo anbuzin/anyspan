@@ -1,4 +1,7 @@
-# Export to OpenTelemetry
+---
+title: "Export to OpenTelemetry"
+description: "Export spans over OTLP and filter attributes before export."
+---
 
 To send spans to an OpenTelemetry (OTel) backend, register `OtelAdapter` with an OTel `TracerProvider`. The async adapter is `anyspan.otel.OtelAdapter`, and the blocking adapter is `anyspan.sync.otel.OtelAdapter`. Each one takes the same arguments.
 
@@ -55,7 +58,7 @@ The script prints nothing. The backend gets a `checkout` span with the attribute
 - Call `adapter.shutdown()` before the process exits. It sends the spans that are still in the batch. After shutdown, the provider exports nothing.
 - Without `tracer_provider`, the adapter uses the global provider of `opentelemetry.trace`.
 
-For how the adapter maps IDs, attributes, events, and errors, see [`OtelAdapter`](reference.md#oteladapter). [`examples/06_otel.py`](../examples/06_otel.py) exports from both APIs to an in-memory exporter and checks the parent IDs.
+For how the adapter maps IDs, attributes, events, and errors, see [`OtelAdapter`](./reference.mdx#oteladapter). [`examples/06_otel.py`](https://github.com/anbuzin/anyspan/blob/main/examples/06_otel.py) exports from both APIs to an in-memory exporter and checks the parent IDs.
 
 ## Keep sensitive data out of the export
 

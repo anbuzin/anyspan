@@ -4,3 +4,11 @@ __pycache__/
 .mypy_cache/
 .ruff_cache/
 dist/
+
+# Documentation app
+node_modules/
+.next/
+.source/
+*.tsbuildinfo
+next-env.d.ts
+.env*

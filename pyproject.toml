@@ -128,3 +128,6 @@ extend-ignore = [
     "RUF029",  # async stubs/generators exercise async code paths
     "TC",      # test annotations often double as runtime documentation
 ]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["/docs"]

@@ -75,15 +75,15 @@ with sync.span("answer"):
     search("cities in France")
 ```
 
-Recording is off until you register an adapter or route a sink. A span made while recording is off has an empty `id` and reports nothing. For the rules, see [When spans record](docs/when-spans-record.md).
+Recording is off until you register an adapter or route a sink. A span made while recording is off has an empty `id` and reports nothing. For the rules, see [When spans record](docs/content/docs/when-spans-record.mdx).
 
 ## Documentation
 
-- [Two APIs: async and blocking](docs/two-apis.md) explains what the two APIs share and what each one keeps apart.
-- [When spans record](docs/when-spans-record.md) explains the off path, sinks, and threads.
-- [Write an adapter](docs/write-an-adapter.md) shows how to send spans to your own backend.
-- [Export to OpenTelemetry](docs/opentelemetry.md) shows how to send spans to an OTLP endpoint.
-- [API reference](docs/reference.md) lists each public name of both APIs.
+- [Two APIs: async and blocking](docs/content/docs/two-apis.mdx) explains what the two APIs share and what each one keeps apart.
+- [When spans record](docs/content/docs/when-spans-record.mdx) explains the off path, sinks, and threads.
+- [Write an adapter](docs/content/docs/write-an-adapter.mdx) shows how to send spans to your own backend.
+- [Export to OpenTelemetry](docs/content/docs/opentelemetry.mdx) shows how to send spans to an OTLP endpoint.
+- [API reference](docs/content/docs/reference.mdx) lists each public name of both APIs.
 
 The [examples](examples/README.md) are 13 scripts that run as written. They show typed span data, a JSONL exporter, server-sent events, FastAPI, Temporal, a queue handoff, thread pools, and tests.
 
