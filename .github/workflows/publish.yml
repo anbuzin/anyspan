@@ -1,7 +1,9 @@
 name: Publish
 on:
-  release:
-    types: [published]
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
 permissions: {}
 concurrency:
   group: publish-${{ github.ref }}
@@ -22,6 +24,11 @@ jobs:
           version: '0.13.10'
           python-version: '3.11'
           enable-cache: false
+      - name: Check the release ref
+        run: |
+          test "$GITHUB_REF_TYPE" = tag
+          case "$GITHUB_REF_NAME" in v*) ;; *) exit 1 ;; esac
+          test "$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")" = "$(git rev-parse HEAD)"
       - run: uv sync --frozen
       - run: uv run --frozen ruff format --check src tests examples
       - run: uv run --frozen ruff check src tests examples
@@ -32,7 +39,7 @@ jobs:
       - run: uvx --from twine==7.0.0 twine check dist/*
       - name: Check both artifacts match the release and import
         env:
-          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -e
           for artifact in dist/*.whl dist/*.tar.gz; do
