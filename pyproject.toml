@@ -44,6 +44,7 @@ dev = [
     "opentelemetry-sdk>=1.43.0",
     "opentelemetry-exporter-otlp-proto-http>=1.43.0",
     "anyio>=4.11,<5",
+    "ty~=1.0.0",
 ]
 
 [tool.mypy]
@@ -51,6 +52,10 @@ python_version = "3.11"
 strict = true
 plugins = ["pydantic.mypy"]
 files = ["src", "tests"]
+exclude = ["tests/fixtures/mixes.py"]
+
+[tool.ty.src]
+include = ["src", "tests"]
 exclude = ["tests/fixtures/mixes.py"]
 
 [tool.pytest.ini_options]

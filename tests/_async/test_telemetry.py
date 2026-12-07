@@ -18,7 +18,7 @@ from anyspan import ids
 from ..conftest import Recorder
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, AsyncIterator, Callable
+    from collections.abc import AsyncGenerator, Callable
 
 
 pytestmark = pytest.mark.anyio
@@ -43,7 +43,7 @@ async def _add_event(
 @contextlib.asynccontextmanager
 async def _registered(
     adapter: telemetry.AdapterProtocol | telemetry.AdapterCallable,
-) -> AsyncIterator[None]:
+) -> AsyncGenerator[None, None]:
     telemetry.register(adapter)
     try:
         yield
@@ -740,7 +740,7 @@ async def test_hook_override_composes_with_super() -> None:
             # Overriding a hook replaces the driver for that phase;
             # super() plugs it back in (the mixin sits after this
             # class in the MRO; static checkers can't see it).
-            await super().on_span_end(  # type: ignore[misc]  # ty: ignore[unresolved-attribute]
+            await super().on_span_end(  # type: ignore[misc]  # ty: ignore[missing-attribute]
                 span
             )
 

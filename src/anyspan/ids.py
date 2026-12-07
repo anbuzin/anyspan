@@ -2,7 +2,7 @@ import contextlib
 import contextvars
 import functools
 import random
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncGenerator, Callable
 
 from typing_extensions import TypeAliasType as _TypeAliasType
 
@@ -45,7 +45,7 @@ def _resolve_random(source: RandomSource) -> random.Random:
 
 
 @contextlib.asynccontextmanager
-async def use_random(source: RandomSource) -> AsyncIterator[None]:
+async def use_random(source: RandomSource) -> AsyncGenerator[None, None]:
     """Draw span and trace IDs from ``source`` within this context.
 
     ``source`` is a ``Random`` or a zero-arg factory returning one. A
