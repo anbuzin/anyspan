@@ -4,16 +4,14 @@ anyspan records spans of work in Python 3.11+ and sends them to adapters that yo
 
 ## Install
 
-The `anyspan` 0.0.1 package on PyPI holds the name only. It does not contain this API. Install from GitHub instead. This command needs access to the repository:
-
 ```sh
-pip install "anyspan @ git+https://github.com/anbuzin/anyspan"
+pip install anyspan
 ```
 
 For the OpenTelemetry adapter, install the `otel` extra:
 
 ```sh
-pip install "anyspan[otel] @ git+https://github.com/anbuzin/anyspan"
+pip install "anyspan[otel]"
 ```
 
 ## Record your first spans
@@ -75,17 +73,17 @@ with sync.span("answer"):
     search("cities in France")
 ```
 
-Recording is off until you register an adapter or route a sink. A span made while recording is off has an empty `id` and reports nothing. For the rules, see [When spans record](docs/content/docs/when-spans-record.mdx).
+Recording is off until you register an adapter or route a sink. A span made while recording is off has an empty `id` and reports nothing. For the rules, see [When spans record](https://anyspan.vercel.app/docs/when-spans-record).
 
 ## Documentation
 
-- [Two APIs: async and blocking](docs/content/docs/two-apis.mdx) explains what the two APIs share and what each one keeps apart.
-- [When spans record](docs/content/docs/when-spans-record.mdx) explains the off path, sinks, and threads.
-- [Write an adapter](docs/content/docs/write-an-adapter.mdx) shows how to send spans to your own backend.
-- [Export to OpenTelemetry](docs/content/docs/opentelemetry.mdx) shows how to send spans to an OTLP endpoint.
-- [API reference](docs/content/docs/reference.mdx) lists each public name of both APIs.
+- [Two APIs: async and blocking](https://anyspan.vercel.app/docs/two-apis) explains what the two APIs share and what each one keeps apart.
+- [When spans record](https://anyspan.vercel.app/docs/when-spans-record) explains the off path, sinks, and threads.
+- [Write an adapter](https://anyspan.vercel.app/docs/write-an-adapter) shows how to send spans to your own backend.
+- [Export to OpenTelemetry](https://anyspan.vercel.app/docs/opentelemetry) shows how to send spans to an OTLP endpoint.
+- [API reference](https://anyspan.vercel.app/docs/reference) lists each public name of both APIs.
 
-The [examples](examples/README.md) are 13 scripts that run as written. They show typed span data, a JSONL exporter, server-sent events, FastAPI, Temporal, a queue handoff, thread pools, and tests.
+The [examples](https://github.com/anbuzin/anyspan/blob/main/examples/README.md) are 13 scripts that run as written. They show typed span data, a JSONL exporter, server-sent events, FastAPI, Temporal, a queue handoff, thread pools, and tests.
 
 ## Contributing
 
@@ -104,4 +102,4 @@ uv run --frozen pytest -q
 
 ## License
 
-Apache-2.0. See [LICENSE](LICENSE).
+Apache-2.0. See [LICENSE](https://github.com/anbuzin/anyspan/blob/main/LICENSE).
