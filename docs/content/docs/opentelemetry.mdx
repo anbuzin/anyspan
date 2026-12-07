@@ -62,7 +62,7 @@ For how the adapter maps IDs, attributes, events, and errors, see [`OtelAdapter`
 
 ## Keep sensitive data out of the export
 
-The adapter exports each attribute, event attribute, and error message as you wrote it. The `capture_content` argument and the `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT` environment variable do not change this. Do not put secrets or personal data in spans that you export, or filter them out.
+The adapter exports each attribute, event attribute, and error message as you wrote it. The adapter does not read `OTEL_INSTRUMENTATION_GENAI_CAPTURE_MESSAGE_CONTENT`. Do not put secrets or personal data in spans that you export, or filter them out.
 
 To filter attributes, subclass the adapter and override `span_attrs`. This script exports one span with the default adapter and one with a filter:
 
@@ -90,7 +90,7 @@ provider = TracerProvider()
 provider.add_span_processor(SimpleSpanProcessor(exporter))
 
 for adapter in (
-    otel.OtelAdapter(tracer_provider=provider, capture_content=False),
+    otel.OtelAdapter(tracer_provider=provider),
     FilteredAdapter(tracer_provider=provider),
 ):
     sync.register(adapter)

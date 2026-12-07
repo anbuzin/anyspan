@@ -19,7 +19,6 @@ from __future__ import annotations
 
 from collections.abc import Generator
 
-from .._otel import CAPTURE_CONTENT_ENV as CAPTURE_CONTENT_ENV
 from .._otel import OtelMapping
 from .._otel import _derive_span_id as _derive_span_id
 from .._otel import _derive_trace_id as _derive_trace_id
