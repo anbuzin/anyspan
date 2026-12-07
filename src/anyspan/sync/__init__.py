@@ -128,15 +128,22 @@ class DictSink:
 
     def __init__(self) -> None:
         self.spans: dict[str, Span] = {}
+        self._ended: dict[str, None] = {}
 
     def on_push(self, span: Span, /) -> None:
         """Keep ``span`` as the latest snapshot for its id."""
         self.spans[span.id] = span
+        if span.ended_at is not None:
+            self._ended.setdefault(span.id)
 
     @property
     def finished_spans(self) -> list[Span]:
-        """The collected spans that have ended, in first-push order."""
-        return [s for s in self.spans.values() if s.ended_at is not None]
+        """Ended spans, in the order of their first push with an end time."""
+        return [
+            s
+            for i in self._ended
+            if (s := self.spans.get(i)) is not None and s.ended_at is not None
+        ]
 
 
 _adapters: list[AdapterProtocol] = []

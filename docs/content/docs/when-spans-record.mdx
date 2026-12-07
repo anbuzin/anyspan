@@ -72,12 +72,12 @@ Inside `use_sink(sink)`, each push goes to that sink only. The registered adapte
 
 Use this to hold spans back. A `DictSink` keeps the latest copy of each span. After the block, push the stored spans with `push_all`, and the adapters get them. [`examples/09_temporal_workflow.py`](https://github.com/anbuzin/anyspan/blob/main/examples/09_temporal_workflow.py) collects spans in a workflow and pushes them from an activity.
 
-`finished_spans` lists a parent before its children. `ConsoleAdapter` prints the tree when the root span ends. So in the order of `finished_spans`, the tree shows the root only, and the children stay in the memory of the adapter. If you push stored spans to `ConsoleAdapter`, push them in reverse order. Then each child comes before its parent, and the tree is complete.
+`finished_spans` lists ended spans in end order, so each child comes before its parent. `ConsoleAdapter` prints the tree when the root span ends. Push `finished_spans` in order to print the complete tree.
 
 Partial example. The complete flow is in [`examples/09_temporal_workflow.py`](https://github.com/anbuzin/anyspan/blob/main/examples/09_temporal_workflow.py).
 
 ```python
-await anyspan.push_all(reversed(sink.finished_spans))
+await anyspan.push_all(sink.finished_spans)
 ```
 
 ## Threads do not get the sink or the current span
@@ -114,7 +114,7 @@ print("in the sink:", [span.name for span in sink.finished_spans])
 ```text
 submit: ''
 copy_context: True
-in the sink: ['batch', 'work']
+in the sink: ['work', 'batch']
 ```
 
 Another way is to pass the parent and route a sink in each thread. [`examples/11_blocking_thread_pool.py`](https://github.com/anbuzin/anyspan/blob/main/examples/11_blocking_thread_pool.py) shows that way.
