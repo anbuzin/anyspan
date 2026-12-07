@@ -1,4 +1,7 @@
-# Write an adapter
+---
+title: "Write an adapter"
+description: "Send spans to your backend with a class or generator adapter."
+---
 
 An adapter sends spans to your backend. Write it as a class with three callbacks, or as a generator with the `adapter` decorator, then pass it to `register`. The samples on this page use the async API. For the blocking API, use `anyspan.sync`, `def` in place of `async def`, and `with` in place of `async with`.
 
@@ -100,15 +103,15 @@ end charge error: type='ValueError' message='card declined'
 - Loop until the `yield` returns `None`. A single bare `yield` runs your end code at the first event.
 - A failed span ends the loop like any other span. Read `span.error` after the loop.
 
-To keep settings such as an API key, put `@anyspan.adapter` on a class whose `__call__` is the generator. Then register an instance. [`examples/04_braintrust_adapter.py`](../examples/04_braintrust_adapter.py) wraps the spans of a vendor SDK in both APIs.
+To keep settings such as an API key, put `@anyspan.adapter` on a class whose `__call__` is the generator. Then register an instance. [`examples/04_braintrust_adapter.py`](https://github.com/anbuzin/anyspan/blob/main/examples/04_braintrust_adapter.py) wraps the spans of a vendor SDK in both APIs.
 
 ## Know when each callback runs
 
-A finished span that you push again is delivered again. If your backend must not get duplicates, remove them by `span.id`. For when each callback runs, see [`AdapterProtocol`](reference.md#adapterprotocol).
+A finished span that you push again is delivered again. If your backend must not get duplicates, remove them by `span.id`. For when each callback runs, see [`AdapterProtocol`](./reference.mdx#adapterprotocol).
 
 ## Failures do not stop your code
 
-If a callback raises, anyspan logs the exception with `logging` and continues. The other adapters still get the span, and your code does not see the error. The logger is `anyspan._async` for the async API and `anyspan.sync` for the blocking API. [`examples/05_class_adapter_jsonl.py`](../examples/05_class_adapter_jsonl.py) registers a failing adapter next to a working one.
+If a callback raises, anyspan logs the exception with `logging` and continues. The other adapters still get the span, and your code does not see the error. The logger is `anyspan._async` for the async API and `anyspan.sync` for the blocking API. [`examples/05_class_adapter_jsonl.py`](https://github.com/anbuzin/anyspan/blob/main/examples/05_class_adapter_jsonl.py) registers a failing adapter next to a working one.
 
 ## Get trace attributes at span start
 

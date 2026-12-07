@@ -1,4 +1,7 @@
-# Two APIs: async and blocking
+---
+title: "Two APIs: async and blocking"
+description: "Choose the async or blocking API and pass spans between them as data."
+---
 
 anyspan has two APIs with the same names. `anyspan` is for async code, and `anyspan.sync` is for blocking code. Use the API that matches the code that opens the span. Each API has its own adapters, sinks, and current span. Both APIs share the span records, the IDs, the clock, and the parent link.
 
@@ -13,7 +16,7 @@ The cost is a second copy of each function. If you pass an object of the wrong A
 - `create_span(parent=...)`, `use_span`, and `push_all` with a `Span` of the other API.
 - `use_sink` with a sink of the other API.
 
-[`examples/13_mixing_fails.py`](../examples/13_mixing_fails.py) runs each of these calls and prints the error.
+[`examples/13_mixing_fails.py`](https://github.com/anbuzin/anyspan/blob/main/examples/13_mixing_fails.py) runs each of these calls and prints the error.
 
 ## What the two APIs share
 
@@ -53,7 +56,7 @@ parent: True
 async current span: True
 ```
 
-The first blocking span has an empty `id`. Each API turns recording on and off on its own. The async sink does not turn on the blocking API. If you register adapters with `anyspan.register` only, blocking spans record nothing. Register an adapter in each API that you use. For the other rules, see [When spans record](when-spans-record.md).
+The first blocking span has an empty `id`. Each API turns recording on and off on its own. The async sink does not turn on the blocking API. If you register adapters with `anyspan.register` only, blocking spans record nothing. Register an adapter in each API that you use. For the other rules, see [When spans record](when-spans-record.mdx).
 
 ## Spans cross APIs as data
 
@@ -91,7 +94,7 @@ upload
 TypeError: anyspan.sync.push_all requires local spans or dumped data
 ```
 
-[`examples/10_queue_trace_handoff.py`](../examples/10_queue_trace_handoff.py) sends an async span through a queue to a blocking process and continues its trace there.
+[`examples/10_queue_trace_handoff.py`](https://github.com/anbuzin/anyspan/blob/main/examples/10_queue_trace_handoff.py) sends an async span through a queue to a blocking process and continues its trace there.
 
 ## The blocking API inside async code
 

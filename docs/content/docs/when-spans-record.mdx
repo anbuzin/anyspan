@@ -1,10 +1,13 @@
-# When spans record
+---
+title: "When spans record"
+description: "Control recording with adapters and sinks, and preserve context across threads."
+---
 
 A span records only if its API has a registered adapter or a routed sink at the moment the span is made. Otherwise recording is off, and the span is a no-op: its `id` and `trace_id` are empty strings, it gets no timestamps, and its pushes deliver nothing. `is_enabled()` tells you which state applies in the current context.
 
 ## Why recording is off by default
 
-While recording is off, anyspan does not read the clock and does not draw random IDs. This matters in a durable workflow, where each clock read and each random draw must replay the same way. [`examples/12_testing_spans.py`](../examples/12_testing_spans.py) checks both facts.
+While recording is off, anyspan does not read the clock and does not draw random IDs. This matters in a durable workflow, where each clock read and each random draw must replay the same way. [`examples/12_testing_spans.py`](https://github.com/anbuzin/anyspan/blob/main/examples/12_testing_spans.py) checks both facts.
 
 The decision is made once, when the span is made. A span made while recording is off stays a no-op after you register an adapter.
 
@@ -18,7 +21,7 @@ These two calls turn recording on:
 These calls do not turn recording on:
 
 - `use_span(span)` sets the current span and nothing else.
-- A call to the other API. Each API decides on its own. See [Two APIs](two-apis.md).
+- A call to the other API. Each API decides on its own. See [Two APIs](two-apis.mdx).
 
 The `use_span` rule matters when you continue a trace from another process. With nothing registered, the child spans get empty IDs and no link to the parent. No error and no log tells you. Register an adapter or route a sink in that process before you call `use_span`:
 
@@ -67,11 +70,11 @@ child with a sink: trace_1 span_1
 
 Inside `use_sink(sink)`, each push goes to that sink only. The registered adapters get nothing from the spans in the block. A sink does not add to the adapters.
 
-Use this to hold spans back. A `DictSink` keeps the latest copy of each span. After the block, push the stored spans with `push_all`, and the adapters get them. [`examples/09_temporal_workflow.py`](../examples/09_temporal_workflow.py) collects spans in a workflow and pushes them from an activity.
+Use this to hold spans back. A `DictSink` keeps the latest copy of each span. After the block, push the stored spans with `push_all`, and the adapters get them. [`examples/09_temporal_workflow.py`](https://github.com/anbuzin/anyspan/blob/main/examples/09_temporal_workflow.py) collects spans in a workflow and pushes them from an activity.
 
 `finished_spans` lists a parent before its children. `ConsoleAdapter` prints the tree when the root span ends. So in the order of `finished_spans`, the tree shows the root only, and the children stay in the memory of the adapter. If you push stored spans to `ConsoleAdapter`, push them in reverse order. Then each child comes before its parent, and the tree is complete.
 
-Partial example. The complete flow is in [`examples/09_temporal_workflow.py`](../examples/09_temporal_workflow.py).
+Partial example. The complete flow is in [`examples/09_temporal_workflow.py`](https://github.com/anbuzin/anyspan/blob/main/examples/09_temporal_workflow.py).
 
 ```python
 await anyspan.push_all(reversed(sink.finished_spans))
@@ -114,4 +117,4 @@ copy_context: True
 in the sink: ['batch', 'work']
 ```
 
-Another way is to pass the parent and route a sink in each thread. [`examples/11_blocking_thread_pool.py`](../examples/11_blocking_thread_pool.py) shows that way.
+Another way is to pass the parent and route a sink in each thread. [`examples/11_blocking_thread_pool.py`](https://github.com/anbuzin/anyspan/blob/main/examples/11_blocking_thread_pool.py) shows that way.
