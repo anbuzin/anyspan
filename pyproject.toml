@@ -19,7 +19,10 @@ requires-python = ">=3.11"
 dependencies = ["pydantic>=2.7.0,<3", "typing-extensions>=4.6.1,<5"]
 
 [project.urls]
+Homepage = "https://anyspan.vercel.app"
 Repository = "https://github.com/anbuzin/anyspan"
+Issues = "https://github.com/anbuzin/anyspan/issues"
+Changelog = "https://github.com/anbuzin/anyspan/releases"
 
 [project.optional-dependencies]
 otel = ["opentelemetry-exporter-otlp-proto-http>=1.30", "opentelemetry-sdk>=1.30"]
