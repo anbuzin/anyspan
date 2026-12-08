@@ -172,9 +172,15 @@ class OtelMapping(Generic[SpanT]):
         self, span: SpanT
     ) -> opentelemetry.context.Context | None:
         # sometimes we need to set a parent span that isn't currently live.
-        if span.parent_id is None or span.parent_id in self._live:
-            # here the parent span is actually live, proceed as normal
+        if span.parent_id is None:
             return None
+        if parent := self._live.get(span.parent_id):
+            current = telemetry._parent.get()
+            if current is not None and current.id == span.parent_id:
+                # Keep ambient otel context, including raw spans under parent.
+                return None
+            # The parent is live, not current.
+            return opentelemetry.trace.set_span_in_context(parent)
 
         # parent is indeed not live
         # opentelemetry.io/docs/languages/python/cookbook/

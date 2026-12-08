@@ -328,3 +328,55 @@ async def test_capture_content_changes_export_or_is_rejected(
         )
 
     assert attributes[0] != attributes[1]
+
+
+async def test_explicit_live_parent_is_the_otel_parent(
+    otel_env: tuple[InMemorySpanExporter, TracerProvider],
+) -> None:
+    exporter, _ = otel_env
+    async with (
+        telemetry.span("a") as a,
+        telemetry.span("b"),
+        telemetry.span("c", parent=a) as c,
+    ):
+        assert c.parent_id == a.id
+
+    spans = {s.name: s for s in exporter.get_finished_spans()}
+    parent = spans["c"].parent
+    assert parent is not None
+    assert parent.span_id == spans["a"].context.span_id
+
+
+async def test_child_of_a_not_current_span_is_its_otel_child(
+    otel_env: tuple[InMemorySpanExporter, TracerProvider],
+) -> None:
+    exporter, _ = otel_env
+    async with (
+        telemetry.span("outer"),
+        telemetry.span("stream", set_as_current=False) as stream,
+        telemetry.span("child", parent=stream, set_as_current=False),
+    ):
+        pass
+
+    spans = {s.name: s for s in exporter.get_finished_spans()}
+    parent = spans["child"].parent
+    assert parent is not None
+    assert parent.span_id == spans["stream"].context.span_id
+
+
+async def test_span_inside_raw_span_keeps_ambient_otel_parent(
+    otel_env: tuple[InMemorySpanExporter, TracerProvider],
+) -> None:
+    exporter, provider = otel_env
+    tracer = provider.get_tracer("user-code")
+    async with telemetry.span("a") as a:
+        with tracer.start_as_current_span("raw"):
+            async with telemetry.span("b") as b:
+                assert b.parent_id == a.id
+
+    spans = {s.name: s for s in exporter.get_finished_spans()}
+    raw, child = spans["raw"], spans["b"]
+    assert raw.parent is not None
+    assert raw.parent.span_id == spans["a"].context.span_id
+    assert child.parent is not None
+    assert child.parent.span_id == raw.context.span_id
